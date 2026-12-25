@@ -6,11 +6,14 @@
 
 ## 📥 تحميل ملف APK مباشرة
 
-يمكنك تنزيل أحدث نسخة جاهزة للتثبيت على أندرويد مباشرة من قسم **[Releases](https://github.com/vvvxedxpro3/noor-al-muslim/releases/latest)** (`NoorAlMuslim.apk`).
+اضغط مباشرة لتحميل أحدث نسخة جاهزة للتثبيت على أندرويد:
+- **[⬇️ تحميل NoorAlMuslim.apk مباشرة](https://github.com/vvvxedxpro3/noor-al-muslim/raw/apk/NoorAlMuslim.apk)**
+- **[📄 عرض صفحة الملف على GitHub](https://github.com/vvvxedxpro3/noor-al-muslim/blob/apk/NoorAlMuslim.apk)**
 
 - **النظام المدعوم:** Android 7.0+ (API 24 فأحدث) — نسخة Universal تعمل على جميع المعالجات.
+- **الحجم:** ~65 MB | **الإصدار:** `v1.0.0`
+- **SHA-256:** `4f866c2ea713c482ca1ab8808f9b6c62d1a17ead0c99ae53264f050e254b2fed`
 - **ملاحظة:** قد يطلب الهاتف السماح بخيار «تثبيت التطبيقات من مصادر غير معروفة» عند التثبيت لأول مرة.
-- **تحديث الإصدار:** `v1.0.0`
 
 ---
 
