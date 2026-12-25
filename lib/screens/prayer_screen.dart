@@ -9,6 +9,7 @@ import 'package:sensors_plus/sensors_plus.dart';
 import '../data/cities_data.dart';
 import '../models/models.dart';
 import '../providers/app_state.dart';
+import '../services/audio_service.dart';
 import '../services/notification_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common_widgets.dart';
@@ -152,6 +153,74 @@ class _PrayerScreenState extends State<PrayerScreen>
                 },
               ),
           ],
+        ),
+      ),
+    );
+  }
+
+  void _showAdhanPicker(AppState state) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: context.cardBg,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+      ),
+      builder: (_) => SafeArea(
+        child: Consumer2<AppState, QuranAudioService>(
+          builder: (context, liveState, audio, _) => ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.all(20),
+            children: [
+              const Text(
+                'صوت الأذان وتنبيهات الصلاة',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 10),
+              for (final opt in AdhanSoundOption.values)
+                ListTile(
+                  leading: Radio<AdhanSoundOption>(
+                    value: opt,
+                    groupValue: liveState.adhanSound,
+                    activeColor: context.accentColor,
+                    onChanged: (val) async {
+                      if (val != null) {
+                        await NotificationService.instance.requestPermissions();
+                        await liveState.setAdhanSound(val);
+                      }
+                    },
+                  ),
+                  title: Text(
+                    opt.labelAr,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  subtitle: Text(
+                    opt.subtitleAr,
+                    style: TextStyle(fontSize: 11.5, color: context.textMuted),
+                  ),
+                  trailing: opt.hasAdhanAudio
+                      ? IconButton(
+                          onPressed: () => audio.toggleAdhanPreview(opt),
+                          icon: Icon(
+                            audio.isPlayingAdhan &&
+                                    audio.playingAdhanOption == opt
+                                ? Icons.stop_circle_rounded
+                                : Icons.play_circle_outline_rounded,
+                            color: context.accentColor,
+                            size: 28,
+                          ),
+                        )
+                      : null,
+                  onTap: () async {
+                    await NotificationService.instance.requestPermissions();
+                    await liveState.setAdhanSound(opt);
+                  },
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -319,7 +388,89 @@ class _PrayerScreenState extends State<PrayerScreen>
           const SizedBox(height: 10),
         ],
 
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
+        // Offline Adhan Sound Bar
+        Consumer<QuranAudioService>(
+          builder: (context, audio, _) {
+            final playingThis = audio.isPlayingAdhan &&
+                audio.playingAdhanOption == state.adhanSound;
+            return Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                color: context.cardBg,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(
+                  color: AppColors.gold.withValues(alpha: 0.45),
+                ),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: AppColors.emerald.withValues(
+                        alpha: context.isDark ? 0.35 : 0.12,
+                      ),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(
+                      Icons.volume_up_rounded,
+                      color: context.accentColor,
+                      size: 22,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: InkWell(
+                      onTap: () => _showAdhanPicker(state),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'صوت الأذان (اضغط للتغيير)',
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: context.textMuted,
+                            ),
+                          ),
+                          Text(
+                            state.adhanSound.labelAr,
+                            style: const TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  if (state.adhanSound.hasAdhanAudio)
+                    IconButton(
+                      onPressed: () =>
+                          audio.toggleAdhanPreview(state.adhanSound),
+                      icon: Icon(
+                        playingThis
+                            ? Icons.stop_circle_rounded
+                            : Icons.play_circle_fill_rounded,
+                        color: context.accentColor,
+                        size: 32,
+                      ),
+                      tooltip: playingThis ? 'إيقاف الأذان' : 'سماع الأذان',
+                    )
+                  else
+                    TextButton(
+                      onPressed: () => _showAdhanPicker(state),
+                      child: const Text('تغيير'),
+                    ),
+                ],
+              ),
+            );
+          },
+        ),
+        const SizedBox(height: 12),
         // Extra times (Midnight & Last third of the night)
         Container(
           padding: const EdgeInsets.all(16),

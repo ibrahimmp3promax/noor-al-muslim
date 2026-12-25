@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/models.dart';
 import '../providers/app_state.dart';
+import '../services/audio_service.dart';
 import '../services/notification_service.dart';
 import '../theme/app_theme.dart';
 
@@ -132,29 +133,80 @@ class SettingsScreen extends StatelessWidget {
           const SizedBox(height: 14),
 
           _SectionCard(
-            title: 'التنبيهات والإشعارات',
+            title: 'الأذان والتنبيهات',
             children: [
+              Consumer<QuranAudioService>(
+                builder: (context, audio, _) => Column(
+                  children: [
+                    for (final opt in AdhanSoundOption.values)
+                      ListTile(
+                        leading: Radio<AdhanSoundOption>(
+                          value: opt,
+                          groupValue: state.adhanSound,
+                          activeColor: context.accentColor,
+                          onChanged: (val) async {
+                            if (val != null) {
+                              await NotificationService.instance.requestPermissions();
+                              await state.setAdhanSound(val);
+                            }
+                          },
+                        ),
+                        title: Text(
+                          opt.labelAr,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        subtitle: Text(
+                          opt.subtitleAr,
+                          style: TextStyle(fontSize: 11.5, color: context.textMuted),
+                        ),
+                        trailing: opt.hasAdhanAudio
+                            ? IconButton(
+                                onPressed: () => audio.toggleAdhanPreview(opt),
+                                icon: Icon(
+                                  audio.isPlayingAdhan &&
+                                          audio.playingAdhanOption == opt
+                                      ? Icons.stop_circle_rounded
+                                      : Icons.play_circle_outline_rounded,
+                                  color: context.accentColor,
+                                  size: 28,
+                                ),
+                                tooltip: 'سماع الأذان',
+                              )
+                            : null,
+                        onTap: () async {
+                          await NotificationService.instance.requestPermissions();
+                          await state.setAdhanSound(opt);
+                        },
+                      ),
+                  ],
+                ),
+              ),
+              const Divider(height: 1),
               ListTile(
                 leading: Icon(Icons.notifications_active_outlined, color: context.accentColor),
                 title: const Text('تحديث جدولة تنبيهات الصلوات'),
-                subtitle: const Text('إعادة تفعيل إشعارات اليوم لمدينتك الحالية'),
+                subtitle: const Text('إعادة تفعيل إشعارات اليوم بصوت الأذان المختار'),
                 onTap: () async {
                   await NotificationService.instance.requestPermissions();
                   await state.rescheduleNotifications();
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('تمت جدولة تنبيهات الصلوات بنجاح')),
+                      const SnackBar(content: Text('تمت جدولة تنبيهات الأذان بنجاح')),
                     );
                   }
                 },
               ),
               ListTile(
                 leading: Icon(Icons.send_rounded, color: context.accentColor),
-                title: const Text('إرسال إشعار تجريبي'),
-                subtitle: const Text('للتأكد من عمل التنبيهات على هاتفك'),
+                title: const Text('إرسال إشعار أذان تجريبي'),
+                subtitle: const Text('للتأكد من عمل صوت الأذان والتنبيهات على هاتفك'),
                 onTap: () async {
                   await NotificationService.instance.requestPermissions();
-                  await NotificationService.instance.showTestNotification();
+                  await NotificationService.instance
+                      .showTestNotification(sound: state.adhanSound);
                 },
               ),
             ],
@@ -238,11 +290,11 @@ class SettingsScreen extends StatelessWidget {
               ListTile(
                 leading: Image.asset('assets/icon/app_icon.png', width: 42, height: 42),
                 title: const Text(
-                  'نور المسلم — الإصدار 1.1.0',
+                  'نور المسلم — الإصدار 1.2.0',
                   style: TextStyle(fontWeight: FontWeight.w700),
                 ),
                 subtitle: const Text(
-                  'تطبيق إسلامي شامل يحتوي على المصحف الشريف كاملاً بالرسم العثماني مع التفسير الميسر بدون إنترنت، ومواقيت الصلاة، والقبلة، وحصن المسلم، وقصص الأنبياء عليهم السلام، وأحاديث رسول الله ﷺ (رياض الصالحين والأربعون النووية والقدسية)، والمسبحة، وأسماء الله الحسنى، والتقويم الهجري، وحاسبة الزكاة.',
+                  'تطبيق إسلامي شامل يحتوي على المصحف الشريف كاملاً بالرسم العثماني مع التفسير الميسر بدون إنترنت، ومواقيت الصلاة مع صوت الأذان بدون إنترنت، والقبلة، وحصن المسلم، وقصص الأنبياء عليهم السلام، وأحاديث رسول الله ﷺ (رياض الصالحين والأربعون النووية والقدسية)، والمسبحة، وأسماء الله الحسنى، والتقويم الهجري، وحاسبة الزكاة.',
                   style: TextStyle(height: 1.5),
                 ),
               ),

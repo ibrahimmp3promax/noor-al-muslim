@@ -1,7 +1,7 @@
 name: noor_al_muslim
 description: "نور المسلم - تطبيق إسلامي شامل للقرآن الكريم ومواقيت الصلاة والقبلة والأذكار والأدوات الإسلامية"
 publish_to: 'none'
-version: 1.1.0+2
+version: 1.2.0+3
 
 environment:
   sdk: ^3.12.0

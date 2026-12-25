@@ -37,6 +37,7 @@ class AppState extends ChangeNotifier {
     'maghrib': true,
     'isha': true,
   };
+  AdhanSoundOption _adhanSound = AdhanSoundOption.alafasy;
 
   // Quran state
   int _lastSurah = 1;
@@ -73,6 +74,7 @@ class AppState extends ChangeNotifier {
   int get hijriOffset => _hijriOffset;
   Map<String, int> get prayerAdjustments => Map.unmodifiable(_prayerAdjustments);
   Map<String, bool> get prayerNotifs => Map.unmodifiable(_prayerNotifs);
+  AdhanSoundOption get adhanSound => _adhanSound;
 
   int get lastSurah => _lastSurah;
   String get lastSurahName => _lastSurahName;
@@ -134,6 +136,14 @@ class AppState extends ChangeNotifier {
         final map = jsonDecode(notifStr) as Map<String, dynamic>;
         _prayerNotifs = map.map((k, v) => MapEntry(k, v == true));
       } catch (_) {}
+    }
+
+    final adhanStr = p.getString('adhanSound');
+    if (adhanStr != null) {
+      _adhanSound = AdhanSoundOption.values.firstWhere(
+        (e) => e.name == adhanStr,
+        orElse: () => AdhanSoundOption.alafasy,
+      );
     }
 
     _lastSurah = p.getInt('lastSurah') ?? 1;
@@ -266,7 +276,15 @@ class AppState extends ChangeNotifier {
       prayerTimes: getPrayerTimes(),
       enabledMap: _prayerNotifs,
       cityName: _city.nameAr,
+      sound: _adhanSound,
     );
+  }
+
+  Future<void> setAdhanSound(AdhanSoundOption sound) async {
+    _adhanSound = sound;
+    _prefs?.setString('adhanSound', sound.name);
+    notifyListeners();
+    await rescheduleNotifications();
   }
 
   // Mutators

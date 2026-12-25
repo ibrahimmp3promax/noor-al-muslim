@@ -15,9 +15,20 @@ class QuranAudioService extends ChangeNotifier {
       }
       notifyListeners();
     });
+    _adhanPlayer.playerStateStream.listen((state) {
+      _isPlayingAdhan = state.playing &&
+          state.processingState != ProcessingState.completed &&
+          state.processingState != ProcessingState.idle;
+      if (state.processingState == ProcessingState.completed) {
+        _playingAdhanOption = null;
+        _isPlayingAdhan = false;
+      }
+      notifyListeners();
+    });
   }
 
   final AudioPlayer _player = AudioPlayer();
+  final AudioPlayer _adhanPlayer = AudioPlayer();
 
   bool _isPlaying = false;
   bool _isBuffering = false;
@@ -29,6 +40,9 @@ class QuranAudioService extends ChangeNotifier {
   String? _lastError;
   bool _autoAdvance = true;
 
+  bool _isPlayingAdhan = false;
+  AdhanSoundOption? _playingAdhanOption;
+
   bool get isPlaying => _isPlaying;
   bool get isBuffering => _isBuffering;
   int? get currentSurah => _currentSurah;
@@ -39,6 +53,41 @@ class QuranAudioService extends ChangeNotifier {
   String? get lastError => _lastError;
   bool get hasActiveTrack => _currentSurah != null && _currentAyah != null;
   bool get autoAdvance => _autoAdvance;
+  bool get isPlayingAdhan => _isPlayingAdhan;
+  AdhanSoundOption? get playingAdhanOption => _playingAdhanOption;
+
+  Future<void> toggleAdhanPreview(AdhanSoundOption option) async {
+    final resName = option.rawResName;
+    if (resName == null) return;
+
+    if (_isPlayingAdhan && _playingAdhanOption == option) {
+      await stopAdhanPreview();
+      return;
+    }
+
+    try {
+      if (_isPlaying) await _player.pause();
+      await _adhanPlayer.stop();
+      _playingAdhanOption = option;
+      _isPlayingAdhan = true;
+      notifyListeners();
+      final uri = Uri.parse('android.resource://com.nooralmuslim.app/raw/$resName');
+      await _adhanPlayer.setAudioSource(AudioSource.uri(uri));
+      await _adhanPlayer.play();
+    } catch (e) {
+      debugPrint('Adhan preview error: $e');
+      _playingAdhanOption = null;
+      _isPlayingAdhan = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> stopAdhanPreview() async {
+    await _adhanPlayer.stop();
+    _playingAdhanOption = null;
+    _isPlayingAdhan = false;
+    notifyListeners();
+  }
 
   void setReciter(ReciterInfo reciter) {
     _reciter = reciter;
@@ -64,6 +113,7 @@ class QuranAudioService extends ChangeNotifier {
     required int ayahNumber,
     required int totalAyahs,
   }) async {
+    if (_isPlayingAdhan) await stopAdhanPreview();
     _lastError = null;
     _currentSurah = surahNumber;
     _currentSurahName = surahName;
@@ -87,6 +137,7 @@ class QuranAudioService extends ChangeNotifier {
     if (_isPlaying) {
       await _player.pause();
     } else {
+      if (_isPlayingAdhan) await stopAdhanPreview();
       await _player.play();
     }
   }

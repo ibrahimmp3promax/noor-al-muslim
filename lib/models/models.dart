@@ -381,3 +381,62 @@ class SearchAyahHit {
   final Ayah ayah;
   const SearchAyahHit({required this.surah, required this.ayah});
 }
+
+enum AdhanSoundOption {
+  alafasy,
+  zahrani,
+  nafees,
+  defaultTone,
+  silent,
+}
+
+extension AdhanSoundOptionX on AdhanSoundOption {
+  String get labelAr {
+    switch (this) {
+      case AdhanSoundOption.alafasy:
+        return 'أذان مشاري راشد العفاسي';
+      case AdhanSoundOption.zahrani:
+        return 'أذان منصور الزهراني';
+      case AdhanSoundOption.nafees:
+        return 'أذان أحمد النفيس';
+      case AdhanSoundOption.defaultTone:
+        return 'نغمة إشعارات الهاتف الافتراضية';
+      case AdhanSoundOption.silent:
+        return 'صامت (إشعار بدون صوت)';
+    }
+  }
+
+  String get subtitleAr {
+    switch (this) {
+      case AdhanSoundOption.alafasy:
+        return 'يعمل بدون إنترنت • صوت أذان كامل';
+      case AdhanSoundOption.zahrani:
+        return 'يعمل بدون إنترنت • صوت أذان كامل';
+      case AdhanSoundOption.nafees:
+        return 'يعمل بدون إنترنت • صوت أذان كامل';
+      case AdhanSoundOption.defaultTone:
+        return 'تنبيه قصير بنغمة النظام';
+      case AdhanSoundOption.silent:
+        return 'إشعار مرئي مع اهتزاز فقط';
+    }
+  }
+
+  /// Android res/raw resource name (without .mp3 extension).
+  String? get rawResName {
+    switch (this) {
+      case AdhanSoundOption.alafasy:
+        return 'adhan_alafasy';
+      case AdhanSoundOption.zahrani:
+        return 'adhan_zahrani';
+      case AdhanSoundOption.nafees:
+        return 'adhan_nafees';
+      case AdhanSoundOption.defaultTone:
+      case AdhanSoundOption.silent:
+        return null;
+    }
+  }
+
+  /// Distinct channel ID per sound because Android 8+ caches channel sounds permanently.
+  String get channelId => 'prayer_channel_$name';
+  bool get hasAdhanAudio => rawResName != null;
+}

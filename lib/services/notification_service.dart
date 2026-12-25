@@ -1,8 +1,9 @@
+import 'package:adhan/adhan.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
-import 'package:adhan/adhan.dart';
+import '../models/models.dart';
 
 class NotificationService {
   static final NotificationService instance = NotificationService._();
@@ -37,10 +38,28 @@ class NotificationService {
     }
   }
 
+  NotificationDetails _buildDetails(AdhanSoundOption sound) {
+    final rawName = sound.rawResName;
+    final playSound = sound != AdhanSoundOption.silent;
+    final androidDetails = AndroidNotificationDetails(
+      sound.channelId,
+      'مواقيت الصلاة — ${sound.labelAr}',
+      channelDescription: 'تنبيهات دخول وقت الصلاة مع صوت الأذان',
+      importance: Importance.max,
+      priority: Priority.high,
+      playSound: playSound,
+      sound: rawName != null ? RawResourceAndroidNotificationSound(rawName) : null,
+      audioAttributesUsage: AudioAttributesUsage.alarm,
+      enableVibration: true,
+    );
+    return NotificationDetails(android: androidDetails);
+  }
+
   Future<void> schedulePrayerNotifications({
     required PrayerTimes prayerTimes,
     required Map<String, bool> enabledMap,
     required String cityName,
+    AdhanSoundOption sound = AdhanSoundOption.alafasy,
   }) async {
     if (!_initialized) await init();
     try {
@@ -54,16 +73,7 @@ class NotificationService {
         (id: 105, key: 'isha', name: 'العشاء', time: prayerTimes.isha),
       ];
 
-      const androidDetails = AndroidNotificationDetails(
-        'prayer_times_channel',
-        'مواقيت الصلاة والأذان',
-        channelDescription: 'تنبيهات دخول وقت الصلاة',
-        importance: Importance.max,
-        priority: Priority.high,
-        playSound: true,
-        enableVibration: true,
-      );
-      const details = NotificationDetails(android: androidDetails);
+      final details = _buildDetails(sound);
 
       for (final e in entries) {
         if (enabledMap[e.key] != true) continue;
@@ -87,21 +97,16 @@ class NotificationService {
     }
   }
 
-  Future<void> showTestNotification() async {
+  Future<void> showTestNotification({
+    AdhanSoundOption sound = AdhanSoundOption.alafasy,
+  }) async {
     if (!_initialized) await init();
     try {
-      const androidDetails = AndroidNotificationDetails(
-        'prayer_times_channel',
-        'مواقيت الصلاة والأذان',
-        channelDescription: 'تنبيهات دخول وقت الصلاة',
-        importance: Importance.high,
-        priority: Priority.high,
-      );
       await _plugin.show(
         id: 999,
-        title: 'نور المسلم — تنبيه تجريبي',
-        body: 'الإشعارات تعمل بنجاح! ستصلك تنبيهات الصلوات في أوقاتها إن شاء الله.',
-        notificationDetails: const NotificationDetails(android: androidDetails),
+        title: 'نور المسلم — تجربة الأذان',
+        body: 'الإشعارات تعمل بنجاح (${sound.labelAr}).',
+        notificationDetails: _buildDetails(sound),
       );
     } catch (e) {
       debugPrint('showTestNotification warning: $e');
