@@ -1,0 +1,171 @@
+import '../models/models.dart';
+
+const CityInfo kDefaultCity = CityInfo(
+  nameAr: 'الدار البيضاء',
+  countryAr: 'المغرب',
+  lat: 33.5731,
+  lng: -7.5898,
+  timezoneId: 'Africa/Casablanca',
+);
+
+const List<CityInfo> kMajorCities = [
+  // المغرب
+  CityInfo(nameAr: 'الدار البيضاء', countryAr: 'المغرب', lat: 33.5731, lng: -7.5898),
+  CityInfo(nameAr: 'الرباط', countryAr: 'المغرب', lat: 34.0209, lng: -6.8416),
+  CityInfo(nameAr: 'مراكش', countryAr: 'المغرب', lat: 31.6295, lng: -7.9811),
+  CityInfo(nameAr: 'فاس', countryAr: 'المغرب', lat: 34.0181, lng: -5.0078),
+  CityInfo(nameAr: 'طنجة', countryAr: 'المغرب', lat: 35.7595, lng: -5.8340),
+  CityInfo(nameAr: 'أكادير', countryAr: 'المغرب', lat: 30.4278, lng: -9.5981),
+  CityInfo(nameAr: 'مكناس', countryAr: 'المغرب', lat: 33.8935, lng: -5.5473),
+  CityInfo(nameAr: 'وجدة', countryAr: 'المغرب', lat: 34.6814, lng: -1.9086),
+  CityInfo(nameAr: 'تطوان', countryAr: 'المغرب', lat: 35.5785, lng: -5.3684),
+  CityInfo(nameAr: 'القنيطرة', countryAr: 'المغرب', lat: 34.2610, lng: -6.5802),
+  CityInfo(nameAr: 'آسفي', countryAr: 'المغرب', lat: 32.2994, lng: -9.2372),
+  CityInfo(nameAr: 'الجديدة', countryAr: 'المغرب', lat: 33.2316, lng: -8.5007),
+  CityInfo(nameAr: 'بني ملال', countryAr: 'المغرب', lat: 32.3373, lng: -6.3498),
+  CityInfo(nameAr: 'الناظور', countryAr: 'المغرب', lat: 35.1681, lng: -2.9335),
+  CityInfo(nameAr: 'العيون', countryAr: 'المغرب', lat: 27.1536, lng: -13.2033),
+  CityInfo(nameAr: 'ورزازات', countryAr: 'المغرب', lat: 30.9189, lng: -6.8934),
+  CityInfo(nameAr: 'الداخلة', countryAr: 'المغرب', lat: 23.6848, lng: -15.9580),
+  CityInfo(nameAr: 'الصويرة', countryAr: 'المغرب', lat: 31.5085, lng: -9.7595),
+  CityInfo(nameAr: 'تازة', countryAr: 'المغرب', lat: 34.2133, lng: -4.0103),
+  CityInfo(nameAr: 'الحسيمة', countryAr: 'المغرب', lat: 35.2517, lng: -3.9372),
+  CityInfo(nameAr: 'الرشيدية', countryAr: 'المغرب', lat: 31.9314, lng: -4.4266),
+  CityInfo(nameAr: 'سلا', countryAr: 'المغرب', lat: 34.0531, lng: -6.7985),
+  // المغرب العربي
+  CityInfo(nameAr: 'الجزائر', countryAr: 'الجزائر', lat: 36.7538, lng: 3.0588, timezoneId: 'Africa/Algiers'),
+  CityInfo(nameAr: 'وهران', countryAr: 'الجزائر', lat: 35.6971, lng: -0.6308, timezoneId: 'Africa/Algiers'),
+  CityInfo(nameAr: 'تونس', countryAr: 'تونس', lat: 36.8065, lng: 10.1815, timezoneId: 'Africa/Tunis'),
+  CityInfo(nameAr: 'صفاقس', countryAr: 'تونس', lat: 34.7406, lng: 10.7603, timezoneId: 'Africa/Tunis'),
+  CityInfo(nameAr: 'طرابلس', countryAr: 'ليبيا', lat: 32.8872, lng: 13.1913, timezoneId: 'Africa/Tripoli'),
+  CityInfo(nameAr: 'نواكشوط', countryAr: 'موريتانيا', lat: 18.0735, lng: -15.9582, timezoneId: 'Africa/Nouakchott'),
+  // الحرمين والخليج
+  CityInfo(nameAr: 'مكة المكرمة', countryAr: 'السعودية', lat: 21.4225, lng: 39.8262, timezoneId: 'Asia/Riyadh'),
+  CityInfo(nameAr: 'المدينة المنورة', countryAr: 'السعودية', lat: 24.4672, lng: 39.6112, timezoneId: 'Asia/Riyadh'),
+  CityInfo(nameAr: 'الرياض', countryAr: 'السعودية', lat: 24.7136, lng: 46.6753, timezoneId: 'Asia/Riyadh'),
+  CityInfo(nameAr: 'جدة', countryAr: 'السعودية', lat: 21.5433, lng: 39.1728, timezoneId: 'Asia/Riyadh'),
+  CityInfo(nameAr: 'الدمام', countryAr: 'السعودية', lat: 26.4207, lng: 50.0888, timezoneId: 'Asia/Riyadh'),
+  CityInfo(nameAr: 'دبي', countryAr: 'الإمارات', lat: 25.2048, lng: 55.2708, timezoneId: 'Asia/Dubai'),
+  CityInfo(nameAr: 'أبوظبي', countryAr: 'الإمارات', lat: 24.4539, lng: 54.3773, timezoneId: 'Asia/Dubai'),
+  CityInfo(nameAr: 'الدوحة', countryAr: 'قطر', lat: 25.2854, lng: 51.5310, timezoneId: 'Asia/Qatar'),
+  CityInfo(nameAr: 'الكويت', countryAr: 'الكويت', lat: 29.3759, lng: 47.9774, timezoneId: 'Asia/Kuwait'),
+  CityInfo(nameAr: 'المنامة', countryAr: 'البحرين', lat: 26.2285, lng: 50.5860, timezoneId: 'Asia/Bahrain'),
+  CityInfo(nameAr: 'مسقط', countryAr: 'عُمان', lat: 23.5880, lng: 58.3829, timezoneId: 'Asia/Muscat'),
+  CityInfo(nameAr: 'صنعاء', countryAr: 'اليمن', lat: 15.3694, lng: 44.1910, timezoneId: 'Asia/Aden'),
+  // مصر والسودان والشام والعراق
+  CityInfo(nameAr: 'القاهرة', countryAr: 'مصر', lat: 30.0444, lng: 31.2357, timezoneId: 'Africa/Cairo'),
+  CityInfo(nameAr: 'الإسكندرية', countryAr: 'مصر', lat: 31.2001, lng: 29.9187, timezoneId: 'Africa/Cairo'),
+  CityInfo(nameAr: 'الخرطوم', countryAr: 'السودان', lat: 15.5007, lng: 32.5599, timezoneId: 'Africa/Khartoum'),
+  CityInfo(nameAr: 'القدس', countryAr: 'فلسطين', lat: 31.7683, lng: 35.2137, timezoneId: 'Asia/Jerusalem'),
+  CityInfo(nameAr: 'غزة', countryAr: 'فلسطين', lat: 31.5017, lng: 34.4668, timezoneId: 'Asia/Gaza'),
+  CityInfo(nameAr: 'عمّان', countryAr: 'الأردن', lat: 31.9454, lng: 35.9284, timezoneId: 'Asia/Amman'),
+  CityInfo(nameAr: 'بيروت', countryAr: 'لبنان', lat: 33.8938, lng: 35.5018, timezoneId: 'Asia/Beirut'),
+  CityInfo(nameAr: 'دمشق', countryAr: 'سوريا', lat: 33.5138, lng: 36.2765, timezoneId: 'Asia/Damascus'),
+  CityInfo(nameAr: 'بغداد', countryAr: 'العراق', lat: 33.3152, lng: 44.3661, timezoneId: 'Asia/Baghdad'),
+  CityInfo(nameAr: 'البصرة', countryAr: 'العراق', lat: 30.5085, lng: 47.7804, timezoneId: 'Asia/Baghdad'),
+  // مدن عالمية
+  CityInfo(nameAr: 'إسطنبول', countryAr: 'تركيا', lat: 41.0082, lng: 28.9784, timezoneId: 'Europe/Istanbul'),
+  CityInfo(nameAr: 'باريس', countryAr: 'فرنسا', lat: 48.8566, lng: 2.3522, timezoneId: 'Europe/Paris'),
+  CityInfo(nameAr: 'مارسيليا', countryAr: 'فرنسا', lat: 43.2965, lng: 5.3698, timezoneId: 'Europe/Paris'),
+  CityInfo(nameAr: 'مدريد', countryAr: 'إسبانيا', lat: 40.4168, lng: -3.7038, timezoneId: 'Europe/Madrid'),
+  CityInfo(nameAr: 'برشلونة', countryAr: 'إسبانيا', lat: 41.3874, lng: 2.1686, timezoneId: 'Europe/Madrid'),
+  CityInfo(nameAr: 'بروكسل', countryAr: 'بلجيكا', lat: 50.8503, lng: 4.3517, timezoneId: 'Europe/Brussels'),
+  CityInfo(nameAr: 'أمستردام', countryAr: 'هولندا', lat: 52.3676, lng: 4.9041, timezoneId: 'Europe/Amsterdam'),
+  CityInfo(nameAr: 'لندن', countryAr: 'بريطانيا', lat: 51.5074, lng: -0.1278, timezoneId: 'Europe/London'),
+  CityInfo(nameAr: 'برلين', countryAr: 'ألمانيا', lat: 52.5200, lng: 13.4050, timezoneId: 'Europe/Berlin'),
+  CityInfo(nameAr: 'روما', countryAr: 'إيطاليا', lat: 41.9028, lng: 12.4964, timezoneId: 'Europe/Rome'),
+  CityInfo(nameAr: 'نيويورك', countryAr: 'أمريكا', lat: 40.7128, lng: -74.0060, timezoneId: 'America/New_York'),
+  CityInfo(nameAr: 'مونتريال', countryAr: 'كندا', lat: 45.5017, lng: -73.5673, timezoneId: 'America/Toronto'),
+  CityInfo(nameAr: 'كوالالمبور', countryAr: 'ماليزيا', lat: 3.1390, lng: 101.6869, timezoneId: 'Asia/Kuala_Lumpur'),
+  CityInfo(nameAr: 'جاكرتا', countryAr: 'إندونيسيا', lat: -6.2088, lng: 106.8456, timezoneId: 'Asia/Jakarta'),
+];
+
+const List<ReciterInfo> kReciters = [
+  ReciterInfo(
+    id: 'alafasy',
+    nameAr: 'مشاري راشد العفاسي',
+    styleAr: 'حفص عن عاصم - مرتل',
+    baseUrl: 'https://everyayah.com/data/Alafasy_128kbps',
+  ),
+  ReciterInfo(
+    id: 'husary',
+    nameAr: 'محمود خليل الحصري',
+    styleAr: 'حفص عن عاصم - مرتل',
+    baseUrl: 'https://everyayah.com/data/Husary_128kbps',
+  ),
+  ReciterInfo(
+    id: 'minshawy',
+    nameAr: 'محمد صديق المنشاوي',
+    styleAr: 'حفص عن عاصم - مرتل',
+    baseUrl: 'https://everyayah.com/data/Minshawy_Murattal_128kbps',
+  ),
+  ReciterInfo(
+    id: 'abdulbasit',
+    nameAr: 'عبد الباسط عبد الصمد',
+    styleAr: 'حفص عن عاصم - مرتل',
+    baseUrl: 'https://everyayah.com/data/Abdul_Basit_Murattal_192kbps',
+  ),
+  ReciterInfo(
+    id: 'maher',
+    nameAr: 'ماهر المعيقلي',
+    styleAr: 'حفص عن عاصم - مرتل',
+    baseUrl: 'https://everyayah.com/data/MaherAlMuaiqly128kbps',
+  ),
+  ReciterInfo(
+    id: 'ghamdi',
+    nameAr: 'سعد الغامدي',
+    styleAr: 'حفص عن عاصم - مرتل',
+    baseUrl: 'https://everyayah.com/data/Ghamadi_40kbps',
+  ),
+];
+
+const List<IslamicEventItem> kIslamicEvents = [
+  IslamicEventItem(title: 'رأس السنة الهجرية', subtitle: 'بداية العام الهجري الجديد', hijriMonth: 1, hijriDay: 1),
+  IslamicEventItem(title: 'يوم عاشوراء', subtitle: 'يُستحب صيامه وتكفر به سنة ماضية', hijriMonth: 1, hijriDay: 10),
+  IslamicEventItem(title: 'ذكرى المولد النبوي', subtitle: '12 ربيع الأول', hijriMonth: 3, hijriDay: 12),
+  IslamicEventItem(title: 'بداية شهر رمضان المبارك', subtitle: 'شهر الصيام والقرآن', hijriMonth: 9, hijriDay: 1),
+  IslamicEventItem(title: 'ليلة القدر (تُتحرّى في الوتر)', subtitle: 'خير من ألف شهر - 27 رمضان', hijriMonth: 9, hijriDay: 27),
+  IslamicEventItem(title: 'عيد الفطر المبارك', subtitle: 'أول أيام شوال', hijriMonth: 10, hijriDay: 1),
+  IslamicEventItem(title: 'يوم عرفة', subtitle: 'خير الدعاء دعاء يوم عرفة', hijriMonth: 12, hijriDay: 9),
+  IslamicEventItem(title: 'عيد الأضحى المبارك', subtitle: 'عاشر ذي الحجة', hijriMonth: 12, hijriDay: 10),
+];
+
+const List<String> kHijriMonthsAr = [
+  'محرم',
+  'صفر',
+  'ربيع الأول',
+  'ربيع الآخر',
+  'جمادى الأولى',
+  'جمادى الآخرة',
+  'رجب',
+  'شعبان',
+  'رمضان',
+  'شوال',
+  'ذو القعدة',
+  'ذو الحجة',
+];
+
+const List<String> kGregorianMonthsAr = [
+  'يناير',
+  'فبراير',
+  'مارس',
+  'أبريل',
+  'مايو',
+  'يونيو',
+  'يوليو',
+  'أغسطس',
+  'سبتمبر',
+  'أكتوبر',
+  'نوفمبر',
+  'ديسمبر',
+];
+
+const List<String> kWeekdaysAr = [
+  'الاثنين',
+  'الثلاثاء',
+  'الأربعاء',
+  'الخميس',
+  'الجمعة',
+  'السبت',
+  'الأحد',
+];

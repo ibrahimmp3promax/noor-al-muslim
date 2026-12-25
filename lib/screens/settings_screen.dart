@@ -1,0 +1,252 @@
+import 'package:adhan/adhan.dart';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../models/models.dart';
+import '../providers/app_state.dart';
+import '../services/notification_service.dart';
+import '../theme/app_theme.dart';
+
+class SettingsScreen extends StatelessWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final state = context.watch<AppState>();
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('الإعدادات')),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 32),
+        children: [
+          _SectionCard(
+            title: 'المظهر والعرض',
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                child: SegmentedButton<ThemeMode>(
+                  segments: const [
+                    ButtonSegment(value: ThemeMode.light, label: Text('فاتح'), icon: Icon(Icons.light_mode_rounded, size: 17)),
+                    ButtonSegment(value: ThemeMode.dark, label: Text('داكن'), icon: Icon(Icons.dark_mode_rounded, size: 17)),
+                    ButtonSegment(value: ThemeMode.system, label: Text('تلقائي'), icon: Icon(Icons.brightness_auto_rounded, size: 17)),
+                  ],
+                  selected: {state.themeMode},
+                  onSelectionChanged: (s) => state.setThemeMode(s.first),
+                ),
+              ),
+              ListTile(
+                title: const Text('وضع قراءة القرآن الافتراضي'),
+                subtitle: Text(state.mushafMode ? 'صفحة المصحف المتصلة' : 'بطاقات الآيات مع الأزرار'),
+                trailing: Switch(
+                  value: state.mushafMode,
+                  onChanged: state.setMushafMode,
+                ),
+              ),
+              ListTile(
+                title: Text('حجم خط المصحف (${state.quranFontSize.toInt()})'),
+                subtitle: Slider(
+                  value: state.quranFontSize,
+                  min: 18,
+                  max: 40,
+                  divisions: 22,
+                  onChanged: state.setQuranFontSize,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+
+          _SectionCard(
+            title: 'مواقيت الصلاة والتقويم',
+            children: [
+              ListTile(
+                title: const Text('طريقة الحساب'),
+                subtitle: Text(state.method.labelAr),
+                trailing: const Icon(Icons.chevron_left_rounded),
+                onTap: () => _pickMethod(context, state),
+              ),
+              ListTile(
+                title: const Text('المذهب الفقهي (حساب العصر)'),
+                subtitle: Text(
+                  state.madhab == Madhab.hanafi ? 'الحنفي' : 'الجمهور (المالكي / الشافعي / الحنبلي)',
+                ),
+                trailing: SegmentedButton<Madhab>(
+                  segments: const [
+                    ButtonSegment(value: Madhab.shafi, label: Text('جمهور')),
+                    ButtonSegment(value: Madhab.hanafi, label: Text('حنفي')),
+                  ],
+                  selected: {state.madhab},
+                  onSelectionChanged: (s) => state.setMadhab(s.first),
+                ),
+              ),
+              ListTile(
+                title: const Text('تعديل التاريخ الهجري'),
+                subtitle: Text('الإزاحة الحالية: ${state.hijriOffset >= 0 ? '+${state.hijriOffset}' : state.hijriOffset} يوم'),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      onPressed: () => state.setHijriOffset(state.hijriOffset - 1),
+                      icon: const Icon(Icons.remove_circle_outline_rounded),
+                    ),
+                    Text('${state.hijriOffset}', style: const TextStyle(fontWeight: FontWeight.w800)),
+                    IconButton(
+                      onPressed: () => state.setHijriOffset(state.hijriOffset + 1),
+                      icon: const Icon(Icons.add_circle_outline_rounded),
+                    ),
+                  ],
+                ),
+              ),
+              const Divider(height: 1),
+              for (final p in const [
+                ('fajr', 'تعديل الفجر'),
+                ('dhuhr', 'تعديل الظهر'),
+                ('asr', 'تعديل العصر'),
+                ('maghrib', 'تعديل المغرب'),
+                ('isha', 'تعديل العشاء'),
+              ])
+                ListTile(
+                  dense: true,
+                  title: Text(p.$2),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        onPressed: () => state.setPrayerAdjustment(
+                            p.$1, (state.prayerAdjustments[p.$1] ?? 0) - 1),
+                        icon: const Icon(Icons.remove_rounded, size: 19),
+                      ),
+                      Text(
+                        '${(state.prayerAdjustments[p.$1] ?? 0) >= 0 ? '+' : ''}${state.prayerAdjustments[p.$1] ?? 0} د',
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                      IconButton(
+                        onPressed: () => state.setPrayerAdjustment(
+                            p.$1, (state.prayerAdjustments[p.$1] ?? 0) + 1),
+                        icon: const Icon(Icons.add_rounded, size: 19),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 14),
+
+          _SectionCard(
+            title: 'التنبيهات والإشعارات',
+            children: [
+              ListTile(
+                leading: Icon(Icons.notifications_active_outlined, color: context.accentColor),
+                title: const Text('تحديث جدولة تنبيهات الصلوات'),
+                subtitle: const Text('إعادة تفعيل إشعارات اليوم لمدينتك الحالية'),
+                onTap: () async {
+                  await NotificationService.instance.requestPermissions();
+                  await state.rescheduleNotifications();
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('تمت جدولة تنبيهات الصلوات بنجاح')),
+                    );
+                  }
+                },
+              ),
+              ListTile(
+                leading: Icon(Icons.send_rounded, color: context.accentColor),
+                title: const Text('إرسال إشعار تجريبي'),
+                subtitle: const Text('للتأكد من عمل التنبيهات على هاتفك'),
+                onTap: () async {
+                  await NotificationService.instance.requestPermissions();
+                  await NotificationService.instance.showTestNotification();
+                },
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+
+          _SectionCard(
+            title: 'عن التطبيق',
+            children: [
+              ListTile(
+                leading: Image.asset('assets/icon/app_icon.png', width: 42, height: 42),
+                title: const Text(
+                  'نور المسلم — الإصدار 1.0.0',
+                  style: TextStyle(fontWeight: FontWeight.w700),
+                ),
+                subtitle: const Text(
+                  'تطبيق إسلامي شامل يحتوي على المصحف الشريف كاملاً بالرسم العثماني مع التفسير الميسر بدون إنترنت، ومواقيت الصلاة، والقبلة، وحصن المسلم، والمسبحة، وأسماء الله الحسنى، والأربعين النووية، والتقويم الهجري، وحاسبة الزكاة.',
+                  style: TextStyle(height: 1.5),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _pickMethod(BuildContext context, AppState state) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: context.cardBg,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.all(16),
+          children: [
+            const Text(
+              'اختر طريقة الحساب',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 8),
+            for (final m in PrayerMethodOption.values)
+              RadioListTile<PrayerMethodOption>(
+                value: m,
+                groupValue: state.method,
+                title: Text(m.labelAr),
+                onChanged: (val) async {
+                  if (val != null) await state.setMethod(val);
+                  if (context.mounted) Navigator.pop(context);
+                },
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SectionCard extends StatelessWidget {
+  final String title;
+  final List<Widget> children;
+  const _SectionCard({required this.title, required this.children});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: context.cardBg,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: context.borderColor),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+            child: Text(
+              title,
+              style: TextStyle(
+                fontSize: 13.5,
+                fontWeight: FontWeight.w800,
+                color: context.accentColor,
+              ),
+            ),
+          ),
+          ...children,
+        ],
+      ),
+    );
+  }
+}
