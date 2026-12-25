@@ -9,6 +9,9 @@ class IslamicRepository {
   List<DhikrCategory>? _adhkar;
   List<NameOfAllah>? _names;
   List<HadithItem>? _hadiths;
+  List<HadithItem>? _qudsiHadiths;
+  List<ProphetStory>? _prophets;
+  ({List<HadithChapter> chapters, List<RiyadHadith> hadiths})? _riyad;
 
   Future<List<DhikrCategory>> getAdhkar() async {
     if (_adhkar != null) return _adhkar!;
@@ -38,6 +41,41 @@ class IslamicRepository {
         .map((e) => HadithItem.fromJson(e as Map<String, dynamic>))
         .toList();
     return _hadiths!;
+  }
+
+  Future<List<HadithItem>> getQudsiHadiths() async {
+    if (_qudsiHadiths != null) return _qudsiHadiths!;
+    final raw = await rootBundle.loadString('assets/data/qudsi40.json');
+    final list = jsonDecode(raw) as List<dynamic>;
+    _qudsiHadiths = list
+        .map((e) => HadithItem.fromJson(e as Map<String, dynamic>))
+        .toList();
+    return _qudsiHadiths!;
+  }
+
+  Future<List<ProphetStory>> getProphetsStories() async {
+    if (_prophets != null) return _prophets!;
+    final raw = await rootBundle.loadString('assets/data/prophets_stories.json');
+    final list = jsonDecode(raw) as List<dynamic>;
+    _prophets = list
+        .map((e) => ProphetStory.fromJson(e as Map<String, dynamic>))
+        .toList();
+    return _prophets!;
+  }
+
+  Future<({List<HadithChapter> chapters, List<RiyadHadith> hadiths})>
+      getRiyadData() async {
+    if (_riyad != null) return _riyad!;
+    final raw = await rootBundle.loadString('assets/data/riyad_assalihin.json');
+    final map = jsonDecode(raw) as Map<String, dynamic>;
+    final chapters = (map['chapters'] as List<dynamic>)
+        .map((e) => HadithChapter.fromJson(e as Map<String, dynamic>))
+        .toList();
+    final hadiths = (map['hadiths'] as List<dynamic>)
+        .map((e) => RiyadHadith.fromJson(e as Map<String, dynamic>))
+        .toList();
+    _riyad = (chapters: chapters, hadiths: hadiths);
+    return _riyad!;
   }
 
   static const List<Map<String, String>> dailyDhikrPool = [

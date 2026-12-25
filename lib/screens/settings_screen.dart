@@ -162,16 +162,87 @@ class SettingsScreen extends StatelessWidget {
           const SizedBox(height: 14),
 
           _SectionCard(
+            title: 'عن المطوّر',
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                child: Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFF146340), Color(0xFF0A3A24)],
+                      begin: Alignment.topRight,
+                      end: Alignment.bottomLeft,
+                    ),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(
+                      color: AppColors.gold.withValues(alpha: 0.45),
+                    ),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          color: AppColors.gold.withValues(alpha: 0.2),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: AppColors.goldLight.withValues(alpha: 0.55),
+                          ),
+                        ),
+                        child: const Icon(
+                          Icons.code_rounded,
+                          color: AppColors.goldLight,
+                          size: 26,
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      const Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'إبراهيم — المغرب 🇲🇦',
+                              style: TextStyle(
+                                color: AppColors.goldLight,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            SizedBox(height: 5),
+                            Text(
+                              'تم تطوير التطبيق من طرف إبراهيم من المغرب، 18 سنة، شخص شغوف بالبرمجة وتطوير التطبيقات.',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 13.5,
+                                height: 1.65,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+
+          _SectionCard(
             title: 'عن التطبيق',
             children: [
               ListTile(
                 leading: Image.asset('assets/icon/app_icon.png', width: 42, height: 42),
                 title: const Text(
-                  'نور المسلم — الإصدار 1.0.0',
+                  'نور المسلم — الإصدار 1.1.0',
                   style: TextStyle(fontWeight: FontWeight.w700),
                 ),
                 subtitle: const Text(
-                  'تطبيق إسلامي شامل يحتوي على المصحف الشريف كاملاً بالرسم العثماني مع التفسير الميسر بدون إنترنت، ومواقيت الصلاة، والقبلة، وحصن المسلم، والمسبحة، وأسماء الله الحسنى، والأربعين النووية، والتقويم الهجري، وحاسبة الزكاة.',
+                  'تطبيق إسلامي شامل يحتوي على المصحف الشريف كاملاً بالرسم العثماني مع التفسير الميسر بدون إنترنت، ومواقيت الصلاة، والقبلة، وحصن المسلم، وقصص الأنبياء عليهم السلام، وأحاديث رسول الله ﷺ (رياض الصالحين والأربعون النووية والقدسية)، والمسبحة، وأسماء الله الحسنى، والتقويم الهجري، وحاسبة الزكاة.',
                   style: TextStyle(height: 1.5),
                 ),
               ),

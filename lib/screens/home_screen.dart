@@ -14,10 +14,10 @@ import '../theme/app_theme.dart';
 import '../widgets/common_widgets.dart';
 import '../widgets/islamic_patterns.dart';
 import 'calendar_screen.dart';
-import 'hadiths_screen.dart';
 import 'khatmah_screen.dart';
 import 'names_screen.dart';
 import 'prayer_screen.dart';
+import 'prophetic_hadiths_screen.dart';
 import 'settings_screen.dart';
 import 'surah_reader_screen.dart';
 import 'tasbih_screen.dart';
@@ -441,7 +441,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   color: const Color(0xFF2F5D50),
                   onTap: () => Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (_) => const HadithsScreen()),
+                    MaterialPageRoute(
+                        builder: (_) => const PropheticHadithsScreen()),
                   ),
                 ),
                 _QuickTile(

@@ -193,6 +193,66 @@ class HadithItem {
       );
 }
 
+class HadithChapter {
+  final int id;
+  final String title;
+
+  const HadithChapter({required this.id, required this.title});
+
+  factory HadithChapter.fromJson(Map<String, dynamic> json) => HadithChapter(
+        id: json['id'] as int,
+        title: json['title'] as String,
+      );
+}
+
+class RiyadHadith {
+  final int id;
+  final int chapterId;
+  final String text;
+
+  const RiyadHadith({
+    required this.id,
+    required this.chapterId,
+    required this.text,
+  });
+
+  factory RiyadHadith.fromJson(Map<String, dynamic> json) => RiyadHadith(
+        id: json['id'] as int,
+        chapterId: json['c'] as int,
+        text: json['t'] as String,
+      );
+}
+
+class ProphetStory {
+  final int id;
+  final String name;
+  final String title;
+  final String place;
+  final String surahs;
+  final String summary;
+  final List<String> lessons;
+
+  const ProphetStory({
+    required this.id,
+    required this.name,
+    required this.title,
+    required this.place,
+    required this.surahs,
+    required this.summary,
+    required this.lessons,
+  });
+
+  factory ProphetStory.fromJson(Map<String, dynamic> json) => ProphetStory(
+        id: json['id'] as int,
+        name: json['name'] as String,
+        title: json['title'] as String,
+        place: json['place'] as String,
+        surahs: json['surahs'] as String,
+        summary: json['summary'] as String,
+        lessons: (json['lessons'] as List<dynamic>).cast<String>(),
+      );
+}
+
 class TasbihPreset {
   final String id;
   final String text;

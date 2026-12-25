@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common_widgets.dart';
 import 'calendar_screen.dart';
-import 'hadiths_screen.dart';
 import 'khatmah_screen.dart';
 import 'names_screen.dart';
 import 'prayer_screen.dart';
+import 'prophetic_hadiths_screen.dart';
+import 'prophets_screen.dart';
 import 'settings_screen.dart';
 import 'tasbih_screen.dart';
 import 'zakat_screen.dart';
@@ -22,6 +23,20 @@ class MoreScreen extends StatelessWidget {
       Color color,
       Widget page,
     })>[
+      (
+        title: 'قصص الأنبياء عليهم السلام',
+        subtitle: '25 قصة موثوقة من القرآن مع العِبر والدروس',
+        icon: Icons.history_edu_rounded,
+        color: const Color(0xFF8B5E2B),
+        page: const ProphetsScreen(),
+      ),
+      (
+        title: 'أحاديث رسول الله ﷺ',
+        subtitle: 'رياض الصالحين (1,896) والأربعون النووية والقدسية',
+        icon: Icons.library_books_rounded,
+        color: const Color(0xFF2F5D50),
+        page: const PropheticHadithsScreen(),
+      ),
       (
         title: 'المسبحة الإلكترونية',
         subtitle: 'عداد أذكار تفاعلي مع إحصائيات يومية',
@@ -51,13 +66,6 @@ class MoreScreen extends StatelessWidget {
         page: const NamesScreen(),
       ),
       (
-        title: 'الأربعون النووية',
-        subtitle: '42 حديثاً نبوياً صحيحاً بدون إنترنت',
-        icon: Icons.library_books_rounded,
-        color: const Color(0xFF2F5D50),
-        page: const HadithsScreen(),
-      ),
-      (
         title: 'التقويم الهجري والمناسبات',
         subtitle: 'عرض الشهر ومحول التاريخ والعد التنازلي',
         icon: Icons.calendar_month_rounded,
@@ -73,7 +81,7 @@ class MoreScreen extends StatelessWidget {
       ),
       (
         title: 'الإعدادات والتخصيص',
-        subtitle: 'المدينة، طريقة الحساب، المظهر، والتنبيهات',
+        subtitle: 'المدينة، طريقة الحساب، المظهر، وعن المطوّر',
         icon: Icons.settings_rounded,
         color: const Color(0xFF455A64),
         page: const SettingsScreen(),
